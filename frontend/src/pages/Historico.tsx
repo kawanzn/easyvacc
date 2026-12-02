@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -10,6 +11,7 @@ import {
   Search,
   ShieldCheck,
   Syringe,
+  ChevronDown,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../services/supabase';
@@ -104,7 +106,6 @@ function calcularSituacao(proximaDose: string | null): SituacaoVacina {
   return proxima <= limiteISO ? 'proxima' : 'em_dia';
 }
 
-
 export default function Historico() {
   const navigate = useNavigate();
 
@@ -116,6 +117,7 @@ export default function Historico() {
   const [pessoaNome, setPessoaNome] = useState('');
   const [fotoPerfil, setFotoPerfil] = useState<string | null>(null);
   const [temaClaro, setTemaClaro] = useState(false);
+  const [mostrarOpcoesRegistro, setMostrarOpcoesRegistro] = useState(false);
 
   useEffect(() => {
     const sincronizarTema = () => {
@@ -707,64 +709,92 @@ export default function Historico() {
 
         <section
           aria-labelledby="opcoes-registro-vacinas"
-          className="ev-card mt-7 mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+          className="ev-card mt-7 mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
         >
-          <h2 id="opcoes-registro-vacinas" className="ev-section-title text-base font-black text-slate-950">
-            Como incluir vacinas na caderneta?
-          </h2>
-          <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
-            Você pode escolher como buscar a inclusão de doses já recebidas. Nenhuma vacina é
-            adicionada automaticamente ao criar uma conta ou cadastrar um dependente.
-          </p>
+          <button
+            type="button"
+            onClick={() =>
+              setMostrarOpcoesRegistro((anterior) => !anterior)
+            }
+            aria-expanded={mostrarOpcoesRegistro}
+            aria-controls="conteudo-opcoes-registro-vacinas"
+            className="flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-slate-50 sm:p-5"
+          >
+            <span
+              id="opcoes-registro-vacinas"
+              className="ev-section-title text-base font-black text-slate-950"
+            >
+              Como incluir vacinas na caderneta?
+            </span>
 
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
-            <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CloudDownload size={22} className="text-blue-500" aria-hidden="true" />
-                <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-extrabold text-amber-700">
-                  Em desenvolvimento
-                </span>
+            <ChevronDown
+              size={20}
+              className={`shrink-0 text-slate-500 transition-transform duration-300 ${
+                mostrarOpcoesRegistro ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {mostrarOpcoesRegistro && (
+            <div
+              id="conteudo-opcoes-registro-vacinas"
+              className="border-t border-slate-200 p-4 sm:p-5"
+            >
+              <p className="text-xs leading-5 text-slate-500 sm:text-sm">
+                Você pode escolher como buscar a inclusão de doses já recebidas. Nenhuma vacina é
+                adicionada automaticamente ao criar uma conta ou cadastrar um dependente.
+              </p>
+
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
+                <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CloudDownload size={22} className="text-blue-500" aria-hidden="true" />
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-extrabold text-amber-700">
+                      Em desenvolvimento
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-sm font-extrabold text-slate-950">
+                    Importar registros do SUS
+                  </h3>
+                  <p className="mt-2 flex-1 text-xs leading-5 text-slate-600 sm:text-sm">
+                    Planejamos permitir a consulta de vacinas disponíveis nos sistemas oficiais.
+                    Essa integração dependerá de acesso autorizado e, quando aplicável, da
+                    autorização do titular ou responsável.
+                  </p>
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="mt-4 w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 opacity-80"
+                  >
+                    Importação ainda não disponível
+                  </button>
+                  <p className="mt-2 text-[11px] leading-4 text-slate-500">
+                    O EasyVacc ainda não consulta nem importa dados do SUS.
+                  </p>
+                </article>
+
+                <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <ClipboardCheck size={22} className="text-blue-500" aria-hidden="true" />
+                  <h3 className="mt-3 text-sm font-extrabold text-slate-950">
+                    Levar comprovantes à unidade de saúde
+                  </h3>
+                  <p className="mt-2 text-xs leading-5 text-slate-600 sm:text-sm">
+                    Se você ou seu dependente já recebeu vacinas, leve a caderneta ou os
+                    comprovantes de aplicação a uma unidade de saúde e solicite a conferência
+                    dos registros por um profissional.
+                  </p>
+                  <p className="mt-3 text-xs leading-5 text-slate-600 sm:text-sm">
+                    Para aparecer no EasyVacc, a dose precisará ser registrada por um profissional
+                    autorizado na plataforma ou importada por uma integração futura. A visita
+                    à unidade não atualiza o aplicativo automaticamente.
+                  </p>
+                </article>
               </div>
-              <h3 className="mt-3 text-sm font-extrabold text-slate-950">
-                Importar registros do SUS
-              </h3>
-              <p className="mt-2 flex-1 text-xs leading-5 text-slate-600 sm:text-sm">
-                Planejamos permitir a consulta de vacinas disponíveis nos sistemas oficiais.
-                Essa integração dependerá de acesso autorizado e, quando aplicável, da
-                autorização do titular ou responsável.
-              </p>
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                className="mt-4 w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-500 opacity-80"
-              >
-                Importação ainda não disponível
-              </button>
-              <p className="mt-2 text-[11px] leading-4 text-slate-500">
-                O EasyVacc ainda não consulta nem importa dados do SUS.
-              </p>
-            </article>
-
-            <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <ClipboardCheck size={22} className="text-blue-500" aria-hidden="true" />
-              <h3 className="mt-3 text-sm font-extrabold text-slate-950">
-                Levar comprovantes à unidade de saúde
-              </h3>
-              <p className="mt-2 text-xs leading-5 text-slate-600 sm:text-sm">
-                Se você ou seu dependente já recebeu vacinas, leve a caderneta ou os
-                comprovantes de aplicação a uma unidade de saúde e solicite a conferência
-                dos registros por um profissional.
-              </p>
-              <p className="mt-3 text-xs leading-5 text-slate-600 sm:text-sm">
-                Para aparecer no EasyVacc, a dose precisará ser registrada por um profissional
-                autorizado na plataforma ou importada por uma integração futura. A visita
-                à unidade não atualiza o aplicativo automaticamente.
-              </p>
-            </article>
-          </div>
+            </div>
+          )}
         </section>
-
 
         <p className="mt-5 border-t border-slate-200 px-1 pt-4 text-xs leading-5 text-slate-500">
           <strong className="font-bold text-slate-700">Sobre sua caderneta:</strong>{' '}

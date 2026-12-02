@@ -372,7 +372,7 @@ export default function Campanhas() {
           </div>
 
           <h1 className="ev-page-title break-words text-xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
-            Campanhas de vacinação
+            Campanhas
           </h1>
 
           <p className="mt-2 max-w-2xl break-words text-xs leading-relaxed text-slate-400 sm:text-sm">
